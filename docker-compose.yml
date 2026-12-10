@@ -1,0 +1,23 @@
+services:
+  sql-shield:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      SQL_SHIELD_DB_PATH: /app/instance/history.db
+      REQUIRE_SECRET_KEY: "1"        # refuse une clé absente ou trop courte
+      REQUIRE_ADMIN_TOKEN: "1"       # protège obligatoirement l'historique en conteneur
+    volumes:
+      - sql_shield_data:/app/instance
+    restart: unless-stopped
+    read_only: true                   # système de fichiers en lecture seule...
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  sql_shield_data:

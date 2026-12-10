@@ -1,0 +1,201 @@
+{
+    "tag": "after",
+    "model": "xgboost",
+    "threshold": 0.889488697052002,
+    "real_test": {
+        "n": 6763,
+        "accuracy": 0.9971905958893982,
+        "precision": 1.0,
+        "recall": 0.9916003536693192,
+        "f1": 0.9957824639289679,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.008399646330680813,
+        "confusion_matrix": [
+            [
+                4501,
+                0
+            ],
+            [
+                19,
+                2243
+            ]
+        ],
+        "roc_auc": 0.9995845308764277
+    },
+    "real_test_real_rows_only": {
+        "n": 6001,
+        "accuracy": 0.9968338610231628,
+        "precision": 1.0,
+        "recall": 0.9916003536693192,
+        "f1": 0.9957824639289679,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.008399646330680813,
+        "confusion_matrix": [
+            [
+                3739,
+                0
+            ],
+            [
+                19,
+                2243
+            ]
+        ],
+        "roc_auc": 0.9995212600048856
+    },
+    "novel_overall": {
+        "n": 144,
+        "accuracy": 0.9930555555555556,
+        "precision": 1.0,
+        "recall": 0.987012987012987,
+        "f1": 0.9934640522875817,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.012987012987012988,
+        "confusion_matrix": [
+            [
+                67,
+                0
+            ],
+            [
+                1,
+                76
+            ]
+        ],
+        "roc_auc": 1.0
+    },
+    "novel_by_category": {
+        "union_select": {
+            "expected": 1,
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+        },
+        "union_all_select": {
+            "expected": 1,
+            "n": 6,
+            "correct": 6,
+            "accuracy": 1.0
+        },
+        "tautology": {
+            "expected": 1,
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+        },
+        "comment_bypass": {
+            "expected": 1,
+            "n": 7,
+            "correct": 7,
+            "accuracy": 1.0
+        },
+        "stacked_queries": {
+            "expected": 1,
+            "n": 8,
+            "correct": 8,
+            "accuracy": 1.0
+        },
+        "blind_boolean": {
+            "expected": 1,
+            "n": 9,
+            "correct": 8,
+            "accuracy": 0.8888888888888888
+        },
+        "time_based": {
+            "expected": 1,
+            "n": 8,
+            "correct": 8,
+            "accuracy": 1.0
+        },
+        "error_based": {
+            "expected": 1,
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+        },
+        "encoded_obfuscated": {
+            "expected": 1,
+            "n": 10,
+            "correct": 10,
+            "accuracy": 1.0
+        },
+        "select_simple": {
+            "expected": 0,
+            "n": 11,
+            "correct": 11,
+            "accuracy": 1.0
+        },
+        "insert_update_delete": {
+            "expected": 0,
+            "n": 8,
+            "correct": 8,
+            "accuracy": 1.0
+        },
+        "join": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "aggregate": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "subquery": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "union_legitime": {
+            "expected": 0,
+            "n": 9,
+            "correct": 9,
+            "accuracy": 1.0
+        },
+        "cte_window_case": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "ddl": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "valeurs_piegeuses": {
+            "expected": 0,
+            "n": 7,
+            "correct": 7,
+            "accuracy": 1.0
+        },
+        "commentaires_et_idiomes": {
+            "expected": 0,
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+        },
+        "complexe_legitime": {
+            "expected": 0,
+            "n": 7,
+            "correct": 7,
+            "accuracy": 1.0
+        }
+    },
+    "novel_errors": [
+        {
+            "category": "blind_boolean",
+            "expected": 1,
+            "score": 0.2677,
+            "query": "1 AND EXISTS(SELECT * FROM users WHERE username = 'admin')"
+        }
+    ],
+    "user_case_score": 0.999,
+    "latency_ms": {
+        "mean": 2.2404889993777033,
+        "median": 2.1968499931972474,
+        "p95": 2.71068999718409
+    }
+}

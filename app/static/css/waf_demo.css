@@ -1,0 +1,78 @@
+/* Styles spécifiques à la page Démo WAF (alignés sur les jetons de style.css). */
+
+.waf-status-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.waf-form {
+    display: grid;
+    gap: 10px;
+}
+
+.waf-label {
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    margin-top: 4px;
+}
+
+.waf-output {
+    margin-top: 14px;
+}
+
+.waf-box {
+    padding: 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background: var(--surface-2);
+}
+
+.waf-box-alert {
+    border-color: color-mix(in srgb, var(--alert) 45%, var(--rule));
+    background: var(--tint-alert);
+}
+
+.waf-box-ok {
+    border-color: color-mix(in srgb, var(--ok) 45%, var(--rule));
+    background: var(--tint-ok);
+}
+
+.waf-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.waf-box pre {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    font-size: .82rem;
+    overflow-x: auto;
+}
+
+.waf-summary {
+    margin-bottom: 12px;
+    font-weight: 600;
+}
+
+.waf-log-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: .9rem;
+}
+
+.waf-log-row:last-child {
+    border-bottom: 0;
+}

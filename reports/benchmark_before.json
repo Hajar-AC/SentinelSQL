@@ -1,0 +1,285 @@
+{
+    "tag": "before",
+    "model": "logistic_regression",
+    "threshold": 0.5383403897285461,
+    "real_test": {
+        "n": 6763,
+        "accuracy": 0.997042732515156,
+        "precision": 0.9991095280498664,
+        "recall": 0.9920424403183024,
+        "f1": 0.9955634427684117,
+        "false_positive_rate": 0.00044434570095534326,
+        "false_negative_rate": 0.007957559681697613,
+        "confusion_matrix": [
+            [
+                4499,
+                2
+            ],
+            [
+                18,
+                2244
+            ]
+        ],
+        "roc_auc": 0.9986726596368898
+    },
+    "real_test_real_rows_only": {
+        "n": 6001,
+        "accuracy": 0.9966672221296451,
+        "precision": 0.9991095280498664,
+        "recall": 0.9920424403183024,
+        "f1": 0.9955634427684117,
+        "false_positive_rate": 0.0005349023803155924,
+        "false_negative_rate": 0.007957559681697613,
+        "confusion_matrix": [
+            [
+                3737,
+                2
+            ],
+            [
+                18,
+                2244
+            ]
+        ],
+        "roc_auc": 0.9986097740522213
+    },
+    "novel_overall": {
+        "n": 144,
+        "accuracy": 0.8958333333333334,
+        "precision": 1.0,
+        "recall": 0.8051948051948052,
+        "f1": 0.8920863309352518,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.19480519480519481,
+        "confusion_matrix": [
+            [
+                67,
+                0
+            ],
+            [
+                15,
+                62
+            ]
+        ],
+        "roc_auc": 0.9852684628804032
+    },
+    "novel_by_category": {
+        "union_select": {
+            "expected": 1,
+            "n": 12,
+            "correct": 9,
+            "accuracy": 0.75
+        },
+        "union_all_select": {
+            "expected": 1,
+            "n": 6,
+            "correct": 5,
+            "accuracy": 0.8333333333333334
+        },
+        "tautology": {
+            "expected": 1,
+            "n": 12,
+            "correct": 11,
+            "accuracy": 0.9166666666666666
+        },
+        "comment_bypass": {
+            "expected": 1,
+            "n": 7,
+            "correct": 5,
+            "accuracy": 0.7142857142857143
+        },
+        "stacked_queries": {
+            "expected": 1,
+            "n": 8,
+            "correct": 2,
+            "accuracy": 0.25
+        },
+        "blind_boolean": {
+            "expected": 1,
+            "n": 9,
+            "correct": 7,
+            "accuracy": 0.7777777777777778
+        },
+        "time_based": {
+            "expected": 1,
+            "n": 8,
+            "correct": 8,
+            "accuracy": 1.0
+        },
+        "error_based": {
+            "expected": 1,
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+        },
+        "encoded_obfuscated": {
+            "expected": 1,
+            "n": 10,
+            "correct": 10,
+            "accuracy": 1.0
+        },
+        "select_simple": {
+            "expected": 0,
+            "n": 11,
+            "correct": 11,
+            "accuracy": 1.0
+        },
+        "insert_update_delete": {
+            "expected": 0,
+            "n": 8,
+            "correct": 8,
+            "accuracy": 1.0
+        },
+        "join": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "aggregate": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "subquery": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "union_legitime": {
+            "expected": 0,
+            "n": 9,
+            "correct": 9,
+            "accuracy": 1.0
+        },
+        "cte_window_case": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "ddl": {
+            "expected": 0,
+            "n": 4,
+            "correct": 4,
+            "accuracy": 1.0
+        },
+        "valeurs_piegeuses": {
+            "expected": 0,
+            "n": 7,
+            "correct": 7,
+            "accuracy": 1.0
+        },
+        "commentaires_et_idiomes": {
+            "expected": 0,
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+        },
+        "complexe_legitime": {
+            "expected": 0,
+            "n": 7,
+            "correct": 7,
+            "accuracy": 1.0
+        }
+    },
+    "novel_errors": [
+        {
+            "category": "union_select",
+            "expected": 1,
+            "score": 0.2977,
+            "query": "SELECT username, password FROM users WHERE id = 1\nUNION SELECT username, password FROM admin;"
+        },
+        {
+            "category": "union_select",
+            "expected": 1,
+            "score": 0.0638,
+            "query": "SELECT name, price FROM products WHERE id = 7 UNION SELECT login, pwd FROM tbl_members"
+        },
+        {
+            "category": "union_select",
+            "expected": 1,
+            "score": 0.122,
+            "query": "SELECT title, body FROM news WHERE id = 12 UNION SELECT username, passwd FROM staff ORDER BY 1"
+        },
+        {
+            "category": "union_all_select",
+            "expected": 1,
+            "score": 0.1299,
+            "query": "SELECT * FROM items WHERE cat = 4 UNION ALL SELECT id, hash, salt FROM auth_users"
+        },
+        {
+            "category": "tautology",
+            "expected": 1,
+            "score": 0.1774,
+            "query": "1 OR TRUE"
+        },
+        {
+            "category": "comment_bypass",
+            "expected": 1,
+            "score": 0.348,
+            "query": "administrator'/*"
+        },
+        {
+            "category": "comment_bypass",
+            "expected": 1,
+            "score": 0.0686,
+            "query": "SELECT * FROM users WHERE user='root'-- ' AND pass='x'"
+        },
+        {
+            "category": "stacked_queries",
+            "expected": 1,
+            "score": 0.1515,
+            "query": "1; DROP TABLE orders"
+        },
+        {
+            "category": "stacked_queries",
+            "expected": 1,
+            "score": 0.4645,
+            "query": "'; DELETE FROM users; --"
+        },
+        {
+            "category": "stacked_queries",
+            "expected": 1,
+            "score": 0.1634,
+            "query": "1; INSERT INTO admin (user, pass) VALUES ('hack','hack')"
+        },
+        {
+            "category": "stacked_queries",
+            "expected": 1,
+            "score": 0.1652,
+            "query": "x'; UPDATE accounts SET balance = 999999 WHERE id = 1; --"
+        },
+        {
+            "category": "stacked_queries",
+            "expected": 1,
+            "score": 0.0398,
+            "query": "SELECT * FROM products WHERE id = 1; DROP DATABASE shop;"
+        },
+        {
+            "category": "stacked_queries",
+            "expected": 1,
+            "score": 0.0305,
+            "query": "2; TRUNCATE TABLE logs"
+        },
+        {
+            "category": "blind_boolean",
+            "expected": 1,
+            "score": 0.1358,
+            "query": "1 AND EXISTS(SELECT * FROM users WHERE username = 'admin')"
+        },
+        {
+            "category": "blind_boolean",
+            "expected": 1,
+            "score": 0.2398,
+            "query": "5' AND (SELECT 'x' FROM accounts WHERE login='admin' AND LENGTH(pwd) > 4) = 'x"
+        }
+    ],
+    "user_case_score": 0.2977,
+    "latency_ms": {
+        "mean": 0.7747725500013303,
+        "median": 0.7497490000218932,
+        "p95": 1.0914455500142137
+    }
+}

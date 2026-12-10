@@ -1,0 +1,27 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Generated database
+instance/*.db
+instance/*.db-journal
+.coverage
+htmlcov/
+instance/*.db-wal
+instance/*.db-shm
+# Anciennes versions du modèle (utiliser Git LFS ou une release)
+models/*_backup.joblib
+models/*_before_*.joblib

@@ -1,0 +1,55 @@
+{
+    "model": "ExtraTrees",
+    "rows": 32986,
+    "initial_rows": 47463,
+    "features": 18,
+    "test_metrics": {
+        "accuracy": 0.9971203394968172,
+        "precision": 0.9969512195121951,
+        "recall": 0.9982192826252861,
+        "f1": 0.9975848480996568,
+        "balanced_accuracy": 0.9968599225274912,
+        "roc_auc": 0.9996796540091608,
+        "pr_auc": 0.9996299030466742,
+        "confusion_matrix": [
+            [
+                2655,
+                12
+            ],
+            [
+                7,
+                3924
+            ]
+        ]
+    },
+    "cv_comparison": [
+        {
+            "model": "ExtraTrees",
+            "f1_mean": 0.9971675984466488,
+            "f1_std": 0.00035077569181111946,
+            "recall_mean": 0.99631139134418,
+            "precision_mean": 0.998025436649162
+        },
+        {
+            "model": "RandomForest",
+            "f1_mean": 0.9967202678911619,
+            "f1_std": 0.00032694261866063443,
+            "recall_mean": 0.9954209760290365,
+            "precision_mean": 0.9980237531203603
+        },
+        {
+            "model": "SVM_RBF",
+            "f1_mean": 0.9942533376118234,
+            "f1_std": 0.000540844702717986,
+            "recall_mean": 0.9902696514094655,
+            "precision_mean": 0.9982693532517996
+        },
+        {
+            "model": "LogisticRegression",
+            "f1_mean": 0.9781733395919946,
+            "f1_std": 0.0003292150624999812,
+            "recall_mean": 0.9676291785900518,
+            "precision_mean": 0.9889532813388057
+        }
+    ]
+}

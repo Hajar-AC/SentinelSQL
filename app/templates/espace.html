@@ -1,0 +1,45 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Mon espace | SecureLogin AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ 'css/securelogin.css'|asset_url }}">
+</head>
+<body class="sl-page">
+
+<header class="sl-top">
+    <span class="sl-brand">{{ icon('shield') }}<span>SecureLogin AI</span></span>
+</header>
+
+<main class="sl-center">
+    <section class="sl-card" aria-labelledby="sl-title">
+        <div class="sl-avatar" aria-hidden="true">{{ user.name[:1]|upper }}</div>
+        <h1 class="sl-title" id="sl-title">Bienvenue, {{ user.name }}</h1>
+        <p class="sl-sub">Vous êtes connecté(e) à votre espace personnel.</p>
+
+        <dl class="sl-infos">
+            <div><dt>Date d’entrée</dt><dd>{{ user.login_at|date_fr }}</dd></div>
+            <div><dt>Heure d’entrée</dt><dd>{{ user.login_at|heure }}</dd></div>
+            <div><dt>Connexion précédente</dt><dd>{% if user.previous_login %}{{ user.previous_login|date_fr }} à {{ user.previous_login|heure }}{% else %}première connexion{% endif %}</dd></div>
+            <div><dt>Rôle</dt><dd>{{ "administrateur" if user.role == "admin" else "utilisateur" }}</dd></div>
+        </dl>
+
+        {% if user.role == "admin" %}
+        <a class="sl-button sl-button-ghost" href="{{ url_for('dashboard.dashboard') }}">Ouvrir la console administrateur</a>
+        {% endif %}
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="sl-button" type="submit">Se déconnecter</button>
+        </form>
+
+        <p class="sl-foot">Session protégée par SecureLogin AI</p>
+    </section>
+</main>
+</body>
+</html>

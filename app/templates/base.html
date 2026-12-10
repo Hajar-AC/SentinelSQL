@@ -1,0 +1,88 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>{% block title %}SQL Shield{% endblock %} | SQL Shield</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ 'css/style.css'|asset_url }}">
+    <link rel="stylesheet" href="{{ 'css/securelogin.css'|asset_url }}">
+    {% block extra_css %}{% endblock %}
+    <script src="{{ 'js/theme.js'|asset_url }}"></script>
+</head>
+<body class="console">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<div class="layout">
+    <aside class="rail">
+        <a class="brand" href="{{ url_for('dashboard.dashboard') }}" aria-label="SQL Shield, accueil">
+            <span class="brand-mark">{{ icon('shield') }}</span>
+            <span class="brand-text"><strong>SQL Shield</strong><small>Détection d’injections SQL</small></span>
+        </a>
+
+        <nav class="rail-nav" aria-label="Navigation principale">
+            <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link {% if active == 'dashboard' %}active{% endif %}" {% if active == 'dashboard' %}aria-current="page"{% endif %}>{{ icon('grid') }}<span>Tableau de bord</span></a>
+            <a href="{{ url_for('detection.detect') }}" class="nav-link {% if active == 'detect' %}active{% endif %}" {% if active == 'detect' %}aria-current="page"{% endif %}>{{ icon('scan') }}<span>Analyser</span></a>
+            <a href="{{ url_for('history.history_page') }}" class="nav-link {% if active == 'history' %}active{% endif %}" {% if active == 'history' %}aria-current="page"{% endif %}>{{ icon('clock') }}<span>Historique</span></a>
+            <a href="{{ url_for('model.model_page') }}" class="nav-link {% if active == 'model' %}active{% endif %}" {% if active == 'model' %}aria-current="page"{% endif %}>{{ icon('model') }}<span>Modèle</span></a>
+            <p class="rail-group">Connexions</p>
+            <a href="{{ url_for('security.security_page') }}" class="nav-link {% if active == 'security' %}active{% endif %}" {% if active == 'security' %}aria-current="page"{% endif %}>{{ icon('lock') }}<span>Sécurité</span></a>
+            <a href="{{ url_for('security.intrusions_page') }}" class="nav-link {% if active == 'intrusions' %}active{% endif %}" {% if active == 'intrusions' %}aria-current="page"{% endif %}>{{ icon('siren') }}<span>Intrusions</span></a>
+            <a href="{{ url_for('waf_demo.index') }}" class="nav-link {% if active == 'waf_demo' %}active{% endif %}" {% if active == 'waf_demo' %}aria-current="page"{% endif %}>{{ icon('shield') }}<span>Démo WAF</span></a>
+        </nav>
+
+        <div class="rail-foot">
+            {% if current_user %}
+            <div class="rail-user">
+                <span class="rail-avatar" aria-hidden="true">{{ current_user.name[:1]|upper }}</span>
+                <span class="rail-user-text"><strong>{{ current_user.name }}</strong><small>{{ "Administrateur" if current_user.role == "admin" else "Utilisateur" }} · depuis {{ current_user.login_at|heure }}</small></span>
+                <form method="POST" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="rail-logout" aria-label="Se déconnecter" title="Se déconnecter">{{ icon('logout') }}</button>
+                </form>
+            </div>
+            {% endif %}
+            <div class="status {% if not model_ready %}off{% endif %}" role="status">
+                <i class="status-dot" aria-hidden="true"></i>
+                <span>{{ "Modèle chargé" if model_ready else "Modèle absent" }}</span>
+            </div>
+            <small>Master 2 IA · FSSM</small>
+        </div>
+    </aside>
+
+    <main class="main" id="contenu">
+        <header class="topbar">
+            <div class="topbar-title">
+                <h1>{% block heading %}{% endblock %}</h1>
+                <p>{% block subheading %}{% endblock %}</p>
+            </div>
+            <button type="button" class="icon-button" id="theme-toggle" aria-label="Changer de thème" title="Changer de thème">
+                <span class="when-light">{{ icon('moon') }}</span><span class="when-dark">{{ icon('sun') }}</span>
+            </button>
+        </header>
+
+        {% if not model_ready %}
+        <div class="banner banner-warn" role="alert">
+            {{ icon('alert') }}
+            <span>Le modèle n’est pas chargé. Lancez <code>python -m src.train</code> puis redémarrez l’application.</span>
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="foot">
+            <span>SQL Shield, projet de Master 2 Intelligence Artificielle</span>
+            <span>Les requêtes sont analysées comme du texte et ne sont jamais exécutées.</span>
+        </footer>
+    </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="{{ 'js/app.js'|asset_url }}" defer></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

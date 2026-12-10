@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Historique{% endblock %}
+{% block heading %}Historique des analyses{% endblock %}
+{% block subheading %}{{ data.total }} analyse(s) enregistrée(s){% endblock %}
+
+{% block content %}
+{% set filtered = verdict or data.query or data.date_from or data.date_to %}
+<section class="panel">
+
+    <form class="filters" method="GET" action="{{ url_for('history.history_page') }}">
+        <label class="field grow">Recherche
+            <input type="search" name="q" value="{{ data.query }}" placeholder="Fragment de requête">
+        </label>
+        <label class="field">Du <input type="date" name="date_from" value="{{ data.date_from }}"></label>
+        <label class="field">Au <input type="date" name="date_to" value="{{ data.date_to }}"></label>
+        {% if verdict %}<input type="hidden" name="verdict" value="{{ verdict }}">{% endif %}
+        <button class="btn" type="submit">Filtrer</button>
+        {% if filtered %}<a class="btn btn-quiet" href="{{ url_for('history.history_page') }}">Réinitialiser</a>{% endif %}
+    </form>
+
+    <div class="toolbar">
+        <div class="seg" role="group" aria-label="Filtrer par verdict">
+            <a class="seg-btn {{ 'is-on' if not verdict }}" {% if not verdict %}aria-current="true"{% endif %} href="{{ url_for('history.history_page', q=data.query, date_from=data.date_from, date_to=data.date_to) }}">Toutes</a>
+            <a class="seg-btn {{ 'is-on' if verdict == 'attack' }}" {% if verdict == 'attack' %}aria-current="true"{% endif %} href="{{ url_for('history.history_page', verdict='attack', q=data.query, date_from=data.date_from, date_to=data.date_to) }}">Injections</a>
+            <a class="seg-btn {{ 'is-on' if verdict == 'normal' }}" {% if verdict == 'normal' %}aria-current="true"{% endif %} href="{{ url_for('history.history_page', verdict='normal', q=data.query, date_from=data.date_from, date_to=data.date_to) }}">Normales</a>
+        </div>
+        <span class="spacer"></span>
+        <a class="btn" href="{{ url_for('history.history_export', verdict=verdict, q=data.query, date_from=data.date_from, date_to=data.date_to) }}">{{ icon('download') }}<span>Exporter en CSV</span></a>
+        {% if data.total %}
+        <form method="POST" action="{{ url_for('history.history_clear') }}" data-confirm="Supprimer définitivement tout l’historique ?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">{{ icon('trash') }}<span>Vider</span></button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if data["items"] %}
+    <div class="table-wrap">
+        <table class="data history-table">
+            <thead>
+                <tr><th>Date</th><th>Requête</th><th>Verdict</th><th>Risque</th><th>Origine</th><th class="num">Score ML</th><th>Canal</th></tr>
+            </thead>
+            <tbody>
+                {% for item in data["items"] %}
+                <tr class="row-main" data-expand="d{{ item.id }}">
+                    <td class="nowrap"><button type="button" class="row-toggle" aria-expanded="false" aria-controls="d{{ item.id }}">{{ icon('chevron') }}<span>{{ item.created_at }}</span></button></td>
+                    <td class="mono cell-query">{{ item.query }}</td>
+                    <td><span class="badge {{ 'attack' if item.prediction else 'normal' }}">{{ item.label }}</span></td>
+                    <td>{{ item.risk or "—" }}</td>
+                    <td>{{ item.decision_source or "—" }}</td>
+                    <td class="num">
+                        <span class="meter" aria-hidden="true"><i style="width: {{ item.score_percentage }}%"></i></span>
+                        {{ item.score_percentage }} %
+                    </td>
+                    <td><span class="badge muted">{{ item.source }}</span></td>
+                </tr>
+                <tr class="row-detail" id="d{{ item.id }}" hidden>
+                    <td colspan="7">
+                        <p class="detail-label">Requête complète</p>
+                        <pre class="detail-query mono">{{ item.query }}</pre>
+                        <div class="detail-row">
+                            <div class="pattern-list">
+                                {% for name in item.patterns %}<span class="tag tag-high">{{ name }}</span>{% else %}<span class="muted">Aucune signature forte enregistrée.</span>{% endfor %}
+                            </div>
+                            <a class="btn btn-quiet" href="{{ url_for('detection.detect', q=item.query) }}">{{ icon('scan') }}<span>Réanalyser</span></a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="pagination" aria-label="Pagination">
+        {% if data.page > 1 %}
+        <a class="btn" href="{{ url_for('history.history_page', page=data.page - 1, verdict=verdict, q=data.query, date_from=data.date_from, date_to=data.date_to) }}">Précédent</a>
+        {% else %}<span class="btn is-disabled">Précédent</span>{% endif %}
+        <span class="muted">Page {{ data.page }} sur {{ data.pages }}</span>
+        {% if data.page < data.pages %}
+        <a class="btn" href="{{ url_for('history.history_page', page=data.page + 1, verdict=verdict, q=data.query, date_from=data.date_from, date_to=data.date_to) }}">Suivant</a>
+        {% else %}<span class="btn is-disabled">Suivant</span>{% endif %}
+    </nav>
+    {% else %}
+    <div class="empty">
+        {% if filtered %}
+        <p>Aucune analyse ne correspond à ces filtres.</p>
+        <a class="btn" href="{{ url_for('history.history_page') }}">Réinitialiser les filtres</a>
+        {% else %}
+        <p>Aucune analyse enregistrée pour le moment.</p>
+        <a class="btn btn-primary" href="{{ url_for('detection.detect') }}">Analyser une requête</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <p class="muted small">Les requêtes sont conservées comme texte (300 caractères au maximum) et ne sont jamais exécutées.</p>
+</section>
+
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title">Confirmer la suppression</h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+            <button class="btn" value="cancel">Annuler</button>
+            <button class="btn btn-danger" value="ok">Supprimer</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

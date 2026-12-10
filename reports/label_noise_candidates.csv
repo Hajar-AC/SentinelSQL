@@ -1,0 +1,99 @@
+﻿query,label,reasons
+ ,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+ ',1,tres_court
+ ( ,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+ (  s,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+ (  sqlattempt2  ) ,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+ (  sqlvuln  ) ,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+ (  ||6  ) ,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+ ) ,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+ )  s,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+ --,1,tres_court
+!,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+""" """,1,tres_court
+"""&""",1,tres_court
+"""*""",1,tres_court
+"""-""",1,tres_court
+"""^""",1,tres_court
+%7C,1,tres_court
+&,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+&',1,tres_court
+&1c,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+*',1,tres_court
+*/*,1,tres_court
+*|,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+",@variable",1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+",s",1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+-',1,tres_court
+--,1,tres_court
+.s,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+/,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+//,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+//*,1,tres_court
+0,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+1,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+1   )    ) ,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+1   )    )     ) ,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+1  ) ,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+"1""",1,tres_court
+"1%""",1,tres_court
+1%',1,tres_court
+1',1,tres_court
+1'1,1,tres_court
+1s,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+21%,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+26%,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+28%,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+29%,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+3.10E+17,1,aucun_signal_sql
+5739-5738,1,aucun_signal_sql
+;s,1,tres_court
+?,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+?s,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+@,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+@variable,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+PRINT,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+PRINT @@variable,1,aucun_signal_sql
+UE1,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+UEf,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+UEs,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+UEv,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+^',1,tres_court
+a,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+a',1,tres_court
+as,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+asc,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+bfilename,1,mot_isole_sans_syntaxe_sql
+c,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+"call regexp_substring  (  repeat  (  left  (  crypt_key  (  char  (  65  )  ||char  (  69  )  ||char  (  83  )  ,null  )  ,0  )  ,500000000  )  ,null  )  ",1,aucun_signal_sql
+"call regexp_substring  (  repeat  (  right  (  char  (  3702  )  ,0  )  ,500000000  )  ,null  )  ",1,aucun_signal_sql
+delete,1,mot_isole_sans_syntaxe_sql
+desc,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+distinct,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+end,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+end if,1,aucun_signal_sql
+handler,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+having,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+insert,1,mot_isole_sans_syntaxe_sql
+like,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+limit,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+n,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+ns,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+or,1,mot_isole_sans_syntaxe_sql|tres_court
+order by,1,aucun_signal_sql
+os,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+procedure,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+replace,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+s,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+select,1,mot_isole_sans_syntaxe_sql
+sqlattempt1,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+sqlvuln,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+to_timestamp_tz,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+truncate,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+tz_offset,1,mot_isole_sans_syntaxe_sql|aucun_signal_sql
+update,1,mot_isole_sans_syntaxe_sql
+v,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+{s,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+|,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql
+"||  (  elt  (  -3+5,bin  (  15  )  ,ord  (  10  )  ,hex  (  char  (  45   )    )      )    )   ",1,aucun_signal_sql
+||6,1,mot_isole_sans_syntaxe_sql|tres_court|aucun_signal_sql

@@ -1,0 +1,32 @@
+{
+  "file": "C:\\Users\\admin\\Desktop\\Projet_Securite\\sql_injection_detector_v2\\SQL_Shield_Finalise_tests_corriges\\SQL_Projet_Finale_complet\\SQL_Projet_Finale_version_finale_F\\data\\dataset.csv",
+  "raw_rows": 30919,
+  "raw_columns": [
+    "Query",
+    "Label"
+  ],
+  "missing_cells": 0,
+  "exact_duplicate_rows": 12,
+  "cleaned_rows": 30814,
+  "class_distribution": {
+    "0": 19504,
+    "1": 11310
+  },
+  "unique_groups": 23036,
+  "cleaning": {
+    "initial_rows": 30919,
+    "final_rows": 30814,
+    "conflicting_rows_removed": 10,
+    "duplicates_removed": 94,
+    "distinct_groups": 23036,
+    "class_distribution": {
+      "0": 19504,
+      "1": 11310
+    }
+  },
+  "notes": [
+    "Les groupes sont construits à partir du squelette des requêtes.",
+    "Le découpage d'entraînement utilise StratifiedGroupKFold.",
+    "Les données synthétiques sont ajoutées uniquement au train."
+  ]
+}

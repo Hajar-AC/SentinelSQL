@@ -1,0 +1,33 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Accès refusé | SecureLogin AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ 'css/securelogin.css'|asset_url }}">
+</head>
+<body class="sl-page">
+
+<header class="sl-top">
+    <span class="sl-brand">{{ icon('shield') }}<span>SecureLogin AI</span></span>
+</header>
+
+<main class="sl-center">
+    <section class="sl-card" aria-labelledby="sl-title">
+        <div class="sl-avatar sl-avatar-lock" aria-hidden="true">{{ icon('lock') }}</div>
+        <h1 class="sl-title" id="sl-title">Accès réservé</h1>
+        <p class="sl-sub">La console d’analyse est réservée à l’administrateur. Votre compte « {{ user.name }} » n’y a pas accès.</p>
+        <a class="sl-button" href="{{ url_for('auth.espace') }}">Retour à mon espace</a>
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="sl-button sl-button-ghost" type="submit">Se déconnecter</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

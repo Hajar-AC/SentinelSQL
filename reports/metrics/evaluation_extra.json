@@ -1,0 +1,30 @@
+{
+    "evasion_detected": 19,
+    "evasion_total": 20,
+    "benign_false_alarms": 0,
+    "benign_total": 12,
+    "latency": {
+        "median_ms": 2.258099993923679,
+        "p95_ms": 3.109904982557054
+    },
+    "real_test_full_metrics": {
+        "n": 6763,
+        "accuracy": 0.9971905958893982,
+        "precision": 1.0,
+        "recall": 0.9916003536693192,
+        "f1": 0.9957824639289679,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.008399646330680813,
+        "confusion_matrix": [
+            [
+                4501,
+                0
+            ],
+            [
+                19,
+                2243
+            ]
+        ],
+        "roc_auc": 0.9995845308764277
+    }
+}

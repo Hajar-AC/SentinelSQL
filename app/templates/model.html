@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Modèle{% endblock %}
+{% block heading %}Modèle et évaluation{% endblock %}
+{% block subheading %}Ce que vaut le détecteur, et comment il a été mesuré{% endblock %}
+
+{% block content %}
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Chaîne de traitement</h2>
+            <p class="muted">Du texte brut à la décision</p>
+        </div>
+    </div>
+    <ol class="flow">
+        <li><strong>Normalisation</strong><span>Décodage, casse et espaces unifiés avant toute analyse.</span></li>
+        <li><strong>Caractéristiques</strong><span>TF-IDF de n-grammes de caractères (2 à 5) et indices lexicaux.</span></li>
+        <li><strong>Classifieur</strong><span>{{ model }}, seuil de décision fixé à {{ (threshold * 100)|round(2) }} %.</span></li>
+        <li><strong>Décision hybride</strong><span>Alerte si le score dépasse le seuil ou si une signature Regex se déclenche.</span></li>
+    </ol>
+</section>
+
+<section class="ledger" aria-label="Métriques sur le jeu de test">
+    <div class="ledger-main">
+        <p class="ledger-label">F1-score</p>
+        <p class="ledger-value">{{ test.f1|pct }}</p>
+        <p class="ledger-note">{{ test.n }} requêtes de test, seuil réglé pour un rappel d’au moins {{ (target_recall * 100)|round(0)|int }} %.</p>
+    </div>
+    <div class="ledger-cell"><p class="ledger-label">Précision</p><p class="ledger-figure">{{ test.precision|pct }}</p><p class="ledger-note">Alertes justifiées</p></div>
+    <div class="ledger-cell"><p class="ledger-label">Rappel</p><p class="ledger-figure">{{ test.recall|pct }}</p><p class="ledger-note">Attaques repérées</p></div>
+    <div class="ledger-cell"><p class="ledger-label">ROC AUC</p><p class="ledger-figure">{{ test.roc_auc|pct }}</p><p class="ledger-note">Séparation des classes</p></div>
+    <div class="ledger-cell"><p class="ledger-label">PR AUC</p><p class="ledger-figure">{{ test.pr_auc|pct }}</p><p class="ledger-note">Classe injection</p></div>
+</section>
+
+<section class="grid grid-even">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Matrice de confusion</h2>
+                <p class="muted">Jeu de test, {{ test.n }} requêtes</p>
+            </div>
+        </div>
+        {% set c = confusion %}
+        <div class="matrix" role="group" aria-label="Matrice de confusion : {{ c.tn }} vrais négatifs, {{ c.fp }} fausses alertes, {{ c.fn }} attaques manquées, {{ c.tp }} vrais positifs">
+            <div class="m-corner"></div>
+            <div class="m-head">Prédit normal</div>
+            <div class="m-head">Prédit injection</div>
+            <div class="m-side">Réellement normal</div>
+            <div class="m-cell m-good"><strong>{{ c.tn }}</strong><span>Vrais négatifs</span></div>
+            <div class="m-cell {{ 'm-bad' if c.fp else 'm-good' }}"><strong>{{ c.fp }}</strong><span>Fausses alertes</span></div>
+            <div class="m-side">Réellement injection</div>
+            <div class="m-cell {{ 'm-bad' if c.fn else 'm-good' }}"><strong>{{ c.fn }}</strong><span>Attaques manquées</span></div>
+            <div class="m-cell m-good"><strong>{{ c.tp }}</strong><span>Vrais positifs</span></div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Robustesse face à l’évasion</h2>
+                <p class="muted">Payloads obfusqués ou inhabituels</p>
+            </div>
+        </div>
+        {% if evasion.total %}
+        <p class="big-ratio"><strong>{{ evasion.ok }}</strong> sur {{ evasion.total }} classés correctement</p>
+        <div class="bar-track"><i class="bar-fill" style="width: {{ (evasion.ok / evasion.total * 100)|round(1) }}%"></i></div>
+        {% for miss in evasion.misses %}
+        <div class="miss">
+            <p class="detail-label">Requête manquée, score {{ (miss.score * 100)|round(1) }} %</p>
+            <pre class="detail-query mono">{{ miss.query }}</pre>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="empty-note">Aucun résultat d’évasion dans <code>reports/evasion_results.csv</code>.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Comparaison des modèles</h2>
+            <p class="muted">Validation croisée, F1 moyen et écart-type</p>
+        </div>
+    </div>
+    {% if cv %}
+    {% set f1s = cv|map(attribute='f1')|list %}
+    {% set lo = f1s|min - 0.005 %}
+    {% set span = f1s|max - lo %}
+    <div class="table-wrap">
+        <table class="data">
+            <thead><tr><th>Modèle</th><th>F1 moyen</th><th class="num">Précision</th><th class="num">Rappel</th><th class="num">ROC AUC</th><th class="num">Durée</th></tr></thead>
+            <tbody>
+                {% for m in cv %}
+                <tr class="{{ 'best' if loop.first }}">
+                    <th scope="row">{{ m.model }}</th>
+                    <td>
+                        <span class="meter meter-wide" aria-hidden="true"><i style="width: {{ ((m.f1 - lo) / span * 100)|round(1) }}%"></i></span>
+                        {{ m.f1|pct }} <span class="muted">± {{ (m.f1_std * 100)|round(2) }}</span>
+                    </td>
+                    <td class="num">{{ m.precision|pct }}</td>
+                    <td class="num">{{ m.recall|pct }}</td>
+                    <td class="num">{{ m.roc_auc|pct }}</td>
+                    <td class="num">{{ m.seconds|round(0)|int }} s</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="muted small">Les barres sont graduées de {{ (lo * 100)|round(1) }} % à {{ (f1s|max * 100)|round(1) }} % pour rendre visibles des écarts de quelques dixièmes de point.</p>
+    {% else %}
+    <p class="empty-note">Aucun fichier <code>reports/model_comparison_cv.csv</code> trouvé.</p>
+    {% endif %}
+</section>
+
+{% if figures %}
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Figures d’évaluation</h2>
+            <p class="muted">Cliquez sur une figure pour l’agrandir</p>
+        </div>
+    </div>
+    <div class="gallery">
+        {% for f in figures %}
+        <figure class="shot">
+            <button type="button" class="shot-btn" data-zoom="{{ url_for('model.figure', name=f.file) }}" data-caption="{{ f.title }}">
+                <img src="{{ url_for('model.figure', name=f.file) }}" alt="{{ f.title }}" loading="lazy">
+            </button>
+            <figcaption><strong>{{ f.title }}</strong><span>{{ f.caption }}</span></figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if cleaning %}
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Préparation des données</h2>
+            <p class="muted">Nettoyage appliqué avant l’entraînement</p>
+        </div>
+    </div>
+    <dl class="facts">
+        <div><dt>Lignes brutes</dt><dd>{{ cleaning.initial_rows }}</dd></div>
+        <div><dt>Doublons retirés</dt><dd>{{ cleaning.duplicates_removed }}</dd></div>
+        <div><dt>Conflits d’étiquette retirés</dt><dd>{{ cleaning.conflicting_rows_removed }}</dd></div>
+        <div><dt>Lignes conservées</dt><dd>{{ cleaning.final_rows }}</dd></div>
+        {% if cleaning.class_distribution %}
+        <div><dt>Requêtes normales</dt><dd>{{ cleaning.class_distribution.get("0", 0) }}</dd></div>
+        <div><dt>Injections</dt><dd>{{ cleaning.class_distribution.get("1", 0) }}</dd></div>
+        {% endif %}
+    </dl>
+</section>
+{% endif %}
+
+{% endblock %}

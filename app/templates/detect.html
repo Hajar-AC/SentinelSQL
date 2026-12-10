@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Analyser{% endblock %}
+{% block heading %}Analyser une requête{% endblock %}
+{% block subheading %}Regex, apprentissage automatique et décision hybride, côte à côte{% endblock %}
+
+{% block content %}
+<div class="detect">
+
+    <section class="workbench" aria-labelledby="wb-title">
+        <div class="wb-head">
+            <h2 id="wb-title">Éditeur</h2>
+            <div class="seg" role="group" aria-label="Mode d’analyse">
+                <button type="button" class="seg-btn is-on" id="mode-single" aria-pressed="true">Requête unique</button>
+                <button type="button" class="seg-btn" id="mode-batch" aria-pressed="false">Lot, une par ligne</button>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('detection.detect') }}" id="detect-form" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="sr-only" for="query">Requête SQL à analyser</label>
+            <div class="editor">
+                <textarea id="query" name="query" maxlength="{{ max_query_length }}" spellcheck="false"
+                          rows="5" placeholder="SELECT * FROM users WHERE id = 1 OR 1=1 --"
+                          required>{{ query or request.form.get('query', '') or request.args.get('q', '') }}</textarea>
+                <div class="editor-bar">
+                    <span id="char-count" aria-live="polite">0 caractère</span>
+                    <span class="hint" id="mode-hint">Ctrl + Entrée pour analyser</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary" id="analyze-btn">{{ icon('play') }}<span>Analyser</span></button>
+                <button type="button" class="btn" id="clear-query">Effacer</button>
+            </div>
+        </form>
+
+        {% if error %}
+        <div class="banner banner-error" role="alert" id="server-error">{{ icon('alert') }}<span>{{ error }}</span></div>
+        {% endif %}
+
+        <div class="banner banner-error" role="alert" id="client-error" hidden>{{ icon('alert') }}<span></span></div>
+
+        <div id="result-mount" aria-live="polite">
+            {% if result %}
+            <noscript>
+                <div class="panel">
+                    <h3>{{ result.label }}</h3>
+                    <p>Score ML : {{ result.score_percentage }} % (seuil {{ (result.threshold * 100)|round(1) }} %). Risque : {{ result.risk }}.</p>
+                    <ul>
+                        <li>Regex seul : {{ "injection" if result.verdicts.regex else "normale" }}</li>
+                        <li>ML seul : {{ "injection" if result.verdicts.ml else "normale" }}</li>
+                        <li>Hybride : {{ "injection" if result.verdicts.hybrid else "normale" }}</li>
+                    </ul>
+                </div>
+            </noscript>
+            {% endif %}
+        </div>
+        <div id="batch-mount"></div>
+    </section>
+
+    <aside class="side" aria-label="Exemples et fonctionnement">
+        <section class="panel">
+            <h2>Exemples</h2>
+            <p class="muted">Cliquez pour charger dans l’éditeur.</p>
+            <div class="examples" id="examples">
+                <p class="ex-group">Requêtes normales</p>
+                <button type="button" class="example" data-query="SELECT * FROM users WHERE id = 5">SELECT * FROM users WHERE id = 5</button>
+                <button type="button" class="example" data-query="SELECT name, price FROM products WHERE category = 'books' ORDER BY price">SELECT name, price FROM products WHERE category = 'books' ORDER BY price</button>
+                <p class="ex-group">Tautologies</p>
+                <button type="button" class="example" data-query="SELECT * FROM users WHERE id = 1 OR 1=1 --">SELECT * FROM users WHERE id = 1 OR 1=1 --</button>
+                <button type="button" class="example" data-query="admin' OR '1'='1">admin' OR '1'='1</button>
+                <p class="ex-group">Extraction et empilement</p>
+                <button type="button" class="example" data-query="1 UNION SELECT username, password FROM users">1 UNION SELECT username, password FROM users</button>
+                <button type="button" class="example" data-query="1; DROP TABLE users --">1; DROP TABLE users --</button>
+                <p class="ex-group">Injection aveugle</p>
+                <button type="button" class="example" data-query="1 AND SLEEP(5)">1 AND SLEEP(5)</button>
+                <button type="button" class="example" data-query="admin'--">admin'--</button>
+                <button type="button" class="btn btn-quiet" id="load-batch" data-batch="true">Charger un lot de démonstration</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Comment la décision est prise</h2>
+            <ol class="pipeline">
+                <li><strong>Regex</strong><span>Signatures fortes contextuelles : tautologie, UNION, requête empilée, fonctions de délai.</span></li>
+                <li><strong>Machine Learning</strong><span>TF-IDF de caractères et indices lexicaux, puis classifieur.</span></li>
+                <li><strong>Hybride</strong><span>Alerte si l’une des deux approches se déclenche.</span></li>
+            </ol>
+        </section>
+    </aside>
+</div>
+
+{% if result %}<script id="result-data" type="application/json">{{ result|tojson }}</script>{% endif %}
+{% endblock %}

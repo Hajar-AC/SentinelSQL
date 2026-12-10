@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Sécurité des connexions
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title">Confirmer la suppression</h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+            <button class="btn" value="cancel">Annuler</button>
+            <button class="btn btn-danger" value="ok">Vider</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}
+{% block heading %}Sécurité des connexions
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title">Confirmer la suppression</h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+            <button class="btn" value="cancel">Annuler</button>
+            <button class="btn btn-danger" value="ok">Vider</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}
+{% block subheading %}Surveillance de la page de connexion SecureLogin : chaque saisie passe par le détecteur hybride avant la base des comptes.
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title">Confirmer la suppression</h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+            <button class="btn" value="cancel">Annuler</button>
+            <button class="btn btn-danger" value="ok">Vider</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}
+
+{% macro score(value) -%}
+{% if value is none %}<span class="muted">—</span>{% else %}{{ ("%.1f"|format(value * 100))|replace(".", ",") }} %{% endif %}
+{%- endmacro %}
+
+{% macro bars(rows, empty) -%}
+{% if rows %}
+<ul class="sl-bars">
+    {% for r in rows %}
+    <li>
+        <span class="sl-bar-label">{{ r.label }}</span>
+        <span class="sl-bar-track" aria-hidden="true"><i class="tone-{{ r.tone }}" style="width: {{ r.pct }}%"></i></span>
+        <span class="sl-bar-value">{{ r.value }}</span>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p class="empty-note">{{ empty }}</p>
+{% endif %}
+{%- endmacro %}
+
+{% block content %}
+
+<section class="panel sl-monitor">
+    <p class="sl-live"><i aria-hidden="true"></i>Surveillance active · mise à jour à {{ refreshed }}</p>
+    <div class="actions">
+        <a class="btn btn-quiet" href="{{ url_for('security.security_page') }}">{{ icon('refresh') }}<span>Actualiser</span></a>
+        <form method="POST" action="{{ url_for('security.security_replay') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn">{{ icon('play') }}<span>Rejouer un scénario de démonstration</span></button>
+        </form>
+        <a class="btn" href="{{ url_for('security.security_export') }}">{{ icon('download') }}<span>Exporter le journal</span></a>
+        {% if data.attempts or events %}
+        <form method="POST" action="{{ url_for('security.security_clear') }}" data-confirm="Vider définitivement le journal des connexions ?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger">{{ icon('trash') }}<span>Vider</span></button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+
+<section class="ledger" aria-label="Indicateurs de sécurité">
+    <div class="ledger-main">
+        <p class="ledger-label">Injections SQL bloquées</p>
+        <p class="ledger-value">{{ data.injections }}</p>
+        <p class="ledger-note">dont {{ data.on_admin }} visant le compte administrateur</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Tentatives de connexion</p>
+        <p class="ledger-figure">{{ data.attempts }}</p>
+        <p class="ledger-note">Toutes saisies confondues</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Connexions réussies</p>
+        <p class="ledger-figure">{{ data.success }}</p>
+        <p class="ledger-note">Identifiants valides</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Connexions échouées</p>
+        <p class="ledger-figure">{{ data.failures }}</p>
+        <p class="ledger-note">Identifiant ou mot de passe faux</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Alertes force brute</p>
+        <p class="ledger-figure">{{ data.brute }}</p>
+        <p class="ledger-note">{{ max_failures }} échecs en {{ window }} min, ou compte verrouillé</p>
+    </div>
+</section>
+
+{% if alerts %}
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Alertes récentes</h2>
+            <p class="muted">Injections bloquées et tentatives répétées, les plus récentes d’abord</p>
+        </div>
+        <a class="btn btn-quiet" href="{{ url_for('security.intrusions_page') }}">Voir les intrusions</a>
+    </div>
+    <ul class="sl-alerts">
+        {% for e in alerts %}
+        <li class="sl-alert">
+            <span class="sl-alert-icon" aria-hidden="true">{{ icon('siren' if e.event == 'Injection SQL bloquée' else 'lock') }}</span>
+            <div class="sl-alert-body">
+                <p><strong>{{ e.event }}</strong>{% if e.field %} par le champ {{ e.field }}{% endif %}{% if e.target %} · compte visé : <strong>{{ e.target }}</strong>{% endif %}</p>
+                <p class="muted">Identifiant saisi : <code>{{ e.username_input }}</code>{% if e.decision_source %} · détection : {{ e.decision_source }}{% endif %}</p>
+            </div>
+            <span class="sl-alert-time">{{ e.time }}{% if e.source == 'simulation' %}<small>simulation</small>{% endif %}</span>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="grid grid-even">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Événements par type</h2>
+                <p class="muted">Nombre d’événements enregistrés dans le journal</p>
+            </div>
+        </div>
+        {{ bars(bars_event, "Aucun événement pour l’instant.") }}
+    </div>
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Comment les injections ont été arrêtées</h2>
+                <p class="muted">Champ attaqué, puis partie du détecteur qui a donné l’alerte</p>
+            </div>
+        </div>
+        <h3 class="sl-sub-head">Champ attaqué</h3>
+        {{ bars(bars_field, "Aucune injection bloquée.") }}
+        <h3 class="sl-sub-head">Origine de la détection</h3>
+        {{ bars(bars_decision, "Aucune injection bloquée.") }}
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Activité récente</h2>
+            <p class="muted">Les 50 derniers événements. Le mot de passe n’est conservé que pour les tentatives d’intrusion.</p>
+        </div>
+    </div>
+    {% if events %}
+    <div class="table-wrap">
+        <table class="data">
+            <thead>
+                <tr><th>Heure</th><th>Identifiant saisi</th><th>Événement</th><th>Champ attaqué</th><th class="num">Score identifiant</th><th class="num">Score mot de passe</th><th>Détection</th></tr>
+            </thead>
+            <tbody>
+                {% for e in events %}
+                <tr>
+                    <td class="nowrap" title="{{ e.created_at }}">{{ e.time }}<small class="sl-source">{{ e.source }}</small></td>
+                    <td class="mono cell-query sl-cell" title="{{ e.username_input }}">{{ e.username_input }}</td>
+                    <td><span class="sl-pill tone-{{ event_style.get(e.event, 'brand') }}">{{ e.event }}</span></td>
+                    <td class="nowrap">{{ e.field or "—" }}</td>
+                    <td class="num">{{ score(e.score_username) }}</td>
+                    <td class="num">{{ score(e.score_password) }}</td>
+                    <td>{{ e.decision_source if e.decision_source and e.decision_source != 'none' else "—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-note">Aucun événement pour l’instant. Faites des tentatives depuis la page de connexion ou rejouez le scénario de démonstration.</p>
+    {% endif %}
+</section>
+
+<section class="grid grid-even">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Comptes</h2>
+                <p class="muted">Mots de passe hachés (PBKDF2-SHA256, sel aléatoire), jamais stockés en clair</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Identifiant</th><th>Rôle</th><th>Dernière connexion</th></tr></thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr><td class="mono">{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.last_login_at or "jamais" }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Règles appliquées à chaque connexion</h2>
+                <p class="muted">Dans cet ordre, avant de donner l’accès</p>
+            </div>
+        </div>
+        <ol class="sl-rules">
+            <li>Le détecteur hybride analyse l’identifiant et le mot de passe : modèle ML (seuil {{ "%.2f"|format(threshold) if threshold is not none else "—" }}) <strong>ou</strong> signature forte.</li>
+            <li>Identifiant suspect : tentative bloquée et enregistrée, aucune requête n’est envoyée à la base des comptes.</li>
+            <li>{{ max_failures }} échecs en {{ window }} minutes sur un identifiant : verrouillage temporaire.</li>
+            <li>Vérification par requête paramétrée et comparaison du hachage du mot de passe.</li>
+            <li>Échec avec un mot de passe suspect : intrusion par le champ mot de passe.</li>
+        </ol>
+    </div>
+</section>
+
+<dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+        <h2 id="confirm-title">Confirmer la suppression</h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+            <button class="btn" value="cancel">Annuler</button>
+            <button class="btn btn-danger" value="ok">Vider</button>
+        </div>
+    </form>
+</dialog>
+{% endblock %}

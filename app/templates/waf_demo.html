@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Démo WAF{% endblock %}
+{% block heading %}Démo WAF — Bouclier OFF vs ON{% endblock %}
+{% block subheading %}Simulation d’authentification vulnérable vs filtrage hybride et banc d’évasion via /api/predict{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ 'css/waf_demo.css'|asset_url }}">
+{% endblock %}
+
+{% block content %}
+<section class="panel sl-monitor" aria-label="État du pare-feu applicatif">
+    <div class="waf-status-group">
+        <span class="sl-pill tone-alert" id="shield-pill">BOUCLIER : OFF</span>
+        <span class="muted" id="shield-desc">Mode vulnérable : les requêtes SQL sont simulées sans inspection préalable.</span>
+    </div>
+    <div class="actions">
+        <button type="button" class="btn" id="preset-tautology">Tautologie</button>
+        <button type="button" class="btn" id="preset-union">UNION SELECT</button>
+        <button type="button" class="btn" id="preset-normal">Requête normale</button>
+        <button type="button" class="btn btn-danger" id="toggle-shield">{{ icon('shield') }}<span id="toggle-shield-label">Activer le bouclier</span></button>
+    </div>
+</section>
+
+<section class="grid grid-even">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>1. Simulation d’authentification</h2>
+                <p class="muted">Comparez le comportement avec le bouclier désactivé puis activé</p>
+            </div>
+        </div>
+
+        <div class="waf-form">
+            <label class="waf-label" for="waf-username">Identifiant saisi (champ vulnérable)</label>
+            <input class="quick-input mono" id="waf-username" type="text" value="admin' OR '1'='1" spellcheck="false" autocomplete="off">
+
+            <label class="waf-label" for="waf-password">Mot de passe</label>
+            <input class="quick-input mono" id="waf-password" type="password" value="1234" autocomplete="off">
+
+            <div class="actions">
+                <button type="button" class="btn btn-primary" id="btn-simulate-login">{{ icon('play') }}<span>Tester la connexion</span></button>
+            </div>
+        </div>
+
+        <div id="login-result" class="waf-output" aria-live="polite"></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>2. Banc de mutations adverses</h2>
+                <p class="muted">Évalue 6 variantes obfusquées sur /api/predict</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-run-mutations">{{ icon('scan') }}<span>Lancer 6 mutations</span></button>
+        </div>
+
+        <p id="mutation-summary" class="waf-summary muted">Cliquez sur « Lancer 6 mutations » pour tester la résilience du détecteur.</p>
+        <div id="mutation-table-wrap" class="table-wrap"></div>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Journal de démonstration</h2>
+            <p class="muted">Trace chronologique des essais effectués dans cette session</p>
+        </div>
+        <button type="button" class="btn btn-quiet" id="btn-clear-log">Effacer le journal</button>
+    </div>
+    <ul class="feed" id="waf-log">
+        <li class="empty-note">Aucune action effectuée pour le moment.</li>
+    </ul>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ 'js/waf_demo.js'|asset_url }}" defer></script>
+{% endblock %}

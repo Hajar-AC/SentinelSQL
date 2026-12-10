@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Tentatives d’intrusion{% endblock %}
+{% block heading %}Tentatives d’intrusion{% endblock %}
+{% block subheading %}Qui a attaqué la page de connexion, avec quelle charge, sur quel compte, et pourquoi la tentative a été bloquée.{% endblock %}
+
+{% block content %}
+
+<section class="ledger" aria-label="Indicateurs d’intrusion">
+    <div class="ledger-main">
+        <p class="ledger-label">Intrusions bloquées</p>
+        <p class="ledger-value">{{ data.injections }}</p>
+        <p class="ledger-note">Injections SQL arrêtées sur la page de connexion</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Par l’identifiant</p>
+        <p class="ledger-figure">{{ data.by_field.get('identifiant', 0) }}</p>
+        <p class="ledger-note">Bloquées avant toute requête</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Par le mot de passe</p>
+        <p class="ledger-figure">{{ data.by_field.get('mot de passe', 0) }}</p>
+        <p class="ledger-note">Requête paramétrée, accès refusé</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Visant l’administrateur</p>
+        <p class="ledger-figure">{{ data.on_admin }}</p>
+        <p class="ledger-note">Compte admin pris pour cible</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Vues par les deux</p>
+        <p class="ledger-figure">{{ data.by_decision.get('regex+ml', 0) }}</p>
+        <p class="ledger-note">Modèle ML et signature d’accord</p>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Tentatives enregistrées</h2>
+            <p class="muted">Cliquez sur une ligne pour voir l’analyse de la charge et la requête qu’une application vulnérable aurait exécutée.</p>
+        </div>
+    </div>
+
+    {% if items %}
+    <div class="table-wrap">
+        <table class="data history-table">
+            <thead>
+                <tr><th>Date</th><th>Champ attaqué</th><th>Compte visé</th><th>Identifiant saisi</th><th>Mot de passe utilisé</th><th class="num">Score ML</th></tr>
+            </thead>
+            <tbody>
+                {% for e in items %}
+                <tr class="row-main" data-expand="i{{ e.id }}">
+                    <td class="nowrap"><button type="button" class="row-toggle" aria-expanded="false" aria-controls="i{{ e.id }}">{{ icon('chevron') }}<span>{{ e.created_at }}</span></button>{% if e.source == 'simulation' %}<small class="sl-source">simulation</small>{% endif %}</td>
+                    <td><span class="sl-pill tone-alert">{{ e.field }}</span></td>
+                    <td>{{ e.target or "inconnue" }}</td>
+                    <td class="mono cell-query sl-cell" title="{{ e.username_input }}">{{ e.username_input }}</td>
+                    <td class="mono cell-query sl-cell" title="{{ e.password_used or '' }}">{{ e.password_used or "(non enregistré)" }}</td>
+                    <td class="num">
+                        {% if e.score is not none %}
+                        <span class="meter" aria-hidden="true"><i class="tone-alert" style="width: {{ (e.score * 100)|round(1) }}%"></i></span>{{ ("%.1f"|format(e.score * 100))|replace(".", ",") }} %
+                        {% else %}—{% endif %}
+                    </td>
+                </tr>
+                <tr class="row-detail" id="i{{ e.id }}" hidden>
+                    <td colspan="6">
+                        <div class="sl-detail">
+                            <div>
+                                <p class="detail-label">Charge analysée (champ {{ e.field }})</p>
+                                <div class="annotated">{% for part in e.segments %}{% if part.kind %}<mark class="hl hl-{{ part.kind }}" title="{{ part.label }}">{{ part.text }}</mark>{% else %}{{ part.text }}{% endif %}{% endfor %}</div>
+                                <p class="detail-label sl-gap">Origine de la détection : <span class="sl-pill tone-alert">{{ e.decision_source or "—" }}</span></p>
+                                <p class="detail-label sl-gap">Signatures fortes déclenchées</p>
+                                <div class="pattern-list">
+                                    {% for name in e.patterns %}<span class="tag tag-high">{{ name }}</span>{% else %}<span class="muted">Aucune : seul le modèle ML a reconnu l’injection.</span>{% endfor %}
+                                </div>
+                                <p class="sl-gap"><a class="btn btn-quiet" href="{{ url_for('detection.detect', q=e.payload) }}">{{ icon('scan') }}<span>Analyser en détail</span></a></p>
+                            </div>
+                            <div>
+                                <p class="detail-label">Ce qu’une application vulnérable aurait exécuté</p>
+                                <pre class="detail-query mono sl-bad">{{ e.vulnerable_sql }}</pre>
+                                <p class="detail-label">Ce que SecureLogin a exécuté</p>
+                                {% if e.by_password %}
+                                <pre class="detail-query mono sl-good">SELECT role, salt, password_hash FROM users WHERE username = ?</pre>
+                                <p class="muted">Requête paramétrée : la saisie reste une donnée. Le hachage ne correspond pas, l’accès est refusé et la charge est signalée.</p>
+                                {% else %}
+                                <pre class="detail-query mono sl-good">Aucune requête : la tentative a été bloquée avant la base des comptes.</pre>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-note">Aucune tentative d’intrusion pour l’instant. Essayez <code>admin' --</code> comme identifiant sur la page de connexion, ou rejouez le scénario depuis la page <a class="link" href="{{ url_for('security.security_page') }}">Sécurité</a>.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{
+    "initial_rows": 30919,
+    "final_rows": 30814,
+    "conflicting_rows_removed": 10,
+    "duplicates_removed": 94,
+    "distinct_groups": 23036,
+    "class_distribution": {
+        "0": 19504,
+        "1": 11310
+    }
+}

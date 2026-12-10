@@ -1,0 +1,130 @@
+{
+    "model": "logistic_regression",
+    "threshold": 0.5383403897285461,
+    "min_recall_target": 0.99,
+    "cleaning_report": {
+        "initial_rows": 30919,
+        "final_rows": 30814,
+        "conflicting_rows_removed": 10,
+        "duplicates_removed": 94,
+        "distinct_groups": 23036,
+        "class_distribution": {
+            "0": 19504,
+            "1": 11310
+        },
+        "synthetic_benign_added": 3000
+    },
+    "test_metrics": {
+        "threshold": 0.5383403897285461,
+        "n": 6763,
+        "accuracy": 0.997042732515156,
+        "balanced_accuracy": 0.9957990473086735,
+        "precision": 0.9991095280498664,
+        "recall": 0.9920424403183024,
+        "f1": 0.9955634427684117,
+        "roc_auc": 0.9986726596368898,
+        "pr_auc": 0.998071785043034,
+        "false_positive_rate": 0.00044434570095534326,
+        "false_negative_rate": 0.007957559681697613,
+        "confusion_matrix": [
+            [
+                4499,
+                2
+            ],
+            [
+                18,
+                2244
+            ]
+        ]
+    },
+    "test_metrics_threshold_0.5": {
+        "threshold": 0.5,
+        "n": 6763,
+        "accuracy": 0.9971905958893982,
+        "balanced_accuracy": 0.9960200906331651,
+        "precision": 0.9991099243435692,
+        "recall": 0.9924845269672856,
+        "f1": 0.9957862053670437,
+        "roc_auc": 0.9986726596368898,
+        "pr_auc": 0.998071785043034,
+        "false_positive_rate": 0.00044434570095534326,
+        "false_negative_rate": 0.007515473032714412,
+        "confusion_matrix": [
+            [
+                4499,
+                2
+            ],
+            [
+                17,
+                2245
+            ]
+        ]
+    },
+    "test_metrics_real_data_only": {
+        "threshold": 0.5383403897285461,
+        "n": 6001,
+        "accuracy": 0.9966672221296451,
+        "balanced_accuracy": 0.9957537689689934,
+        "precision": 0.9991095280498664,
+        "recall": 0.9920424403183024,
+        "f1": 0.9955634427684117,
+        "roc_auc": 0.9986097740522213,
+        "pr_auc": 0.998187439198281,
+        "false_positive_rate": 0.0005349023803155924,
+        "false_negative_rate": 0.007957559681697613,
+        "confusion_matrix": [
+            [
+                3737,
+                2
+            ],
+            [
+                18,
+                2244
+            ]
+        ]
+    },
+    "cv_comparison": [
+        {
+            "model": "logistic_regression",
+            "f1_mean": 0.9959521513792966,
+            "f1_std": 0.0013937991121330806,
+            "precision_mean": 0.9988886569335852,
+            "precision_std": 0.00041408760756273547,
+            "recall_mean": 0.9930371352785144,
+            "recall_std": 0.0028134222063125346,
+            "roc_auc_mean": 0.9987122931049836,
+            "roc_auc_std": 0.0004191077950066062,
+            "pr_auc_mean": 0.9986116402637388,
+            "pr_auc_std": 0.0004075863991809308,
+            "seconds": 20.6
+        },
+        {
+            "model": "linear_svm",
+            "f1_mean": 0.9952793665284857,
+            "f1_std": 0.0014623826749523157,
+            "precision_mean": 0.9997774436398585,
+            "precision_std": 0.0001573714337173135,
+            "recall_mean": 0.9908267020335986,
+            "recall_std": 0.0030428602780584,
+            "roc_auc_mean": 0.9988469959298739,
+            "roc_auc_std": 0.0007729688485072042,
+            "pr_auc_mean": 0.998637128420758,
+            "pr_auc_std": 0.0008468011132907429,
+            "seconds": 19.3
+        },
+        {
+            "model": "naive_bayes",
+            "f1_mean": 0.9350851966997092,
+            "f1_std": 0.06890020737298937,
+            "precision_mean": 0.8930815232461958,
+            "precision_std": 0.11707882834457818,
+            "recall_mean": 0.9902740937223696,
+            "recall_std": 0.0023024609478337816,
+            "roc_auc_mean": 0.9980505887452797,
+            "roc_auc_std": 0.001589289709339501,
+            "pr_auc_mean": 0.9973041166629911,
+            "pr_auc_std": 0.002030557603722634,
+            "seconds": 17.9
+        }
+    ]
+}

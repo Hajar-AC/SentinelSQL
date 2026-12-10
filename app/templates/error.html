@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Erreur {{ code }}{% endblock %}
+{% block heading %}Erreur {{ code }}{% endblock %}
+{% block subheading %}{{ message }}{% endblock %}
+
+{% block content %}
+<section class="panel empty">
+    <p class="muted">
+        {% set c = code|string %}
+        {% if c == '404' %}Cette page n’existe pas ou a été déplacée. Repartez du tableau de bord.
+        {% elif c == '403' %}Cette page est réservée à l’administrateur.
+        {% elif c == '400' %}La session a peut-être expiré. Rechargez la page puis réessayez.
+        {% elif c == '429' %}Trop de requêtes en peu de temps. Patientez un instant avant de réessayer.
+        {% elif c == '500' %}Le serveur a rencontré un problème. Réessayez dans un instant.
+        {% else %}Revenez en arrière ou repartez du tableau de bord.{% endif %}
+    </p>
+    <div class="res-actions">
+        <a class="btn btn-primary" href="{{ url_for('dashboard.dashboard') }}">Retour au tableau de bord</a>
+        <a class="btn" href="{{ url_for('detection.detect') }}">Analyser une requête</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+Flask>=3.0,<4.0
+python-dotenv>=1.0,<2.0
+pandas>=2.0,<4.0
+numpy>=1.26,<3.0
+scipy>=1.11,<2.0
+scikit-learn==1.9.1
+joblib>=1.3,<2.0
+matplotlib>=3.8,<4.0
+xgboost==3.1.3  # REQUIS : le modèle fourni (best_pipeline.joblib) est un XGBoost
+pytest>=8.0,<10.0
+gunicorn>=21.2,<24.0
+waitress>=3.0,<4.0

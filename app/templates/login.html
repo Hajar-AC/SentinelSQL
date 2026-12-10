@@ -1,0 +1,89 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>Connexion | SecureLogin AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ 'css/securelogin.css'|asset_url }}">
+</head>
+<body class="sl-page">
+
+<header class="sl-top">
+    <span class="sl-brand">{{ icon('shield') }}<span>SecureLogin AI</span></span>
+</header>
+
+<main class="sl-center">
+    <section class="sl-card" aria-labelledby="sl-title">
+        <h1 class="sl-title" id="sl-title">Bon retour</h1>
+        <p class="sl-sub">Connectez-vous à votre compte</p>
+
+        {% if message %}
+        <div class="sl-msg sl-msg-info" role="status">{{ message }}</div>
+        {% endif %}
+
+        <form class="sl-form" method="POST" action="{{ url_for('auth.login') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+            <label class="sl-label" for="username">Identifiant</label>
+            <input class="sl-input" id="username" name="username" type="text" value="{{ username }}"
+                   placeholder="Saisissez votre identifiant" autocomplete="username" maxlength="200"
+                   spellcheck="false" autocapitalize="off" {% if not username %}autofocus{% endif %}>
+
+            <label class="sl-label" for="password">Mot de passe</label>
+            <div class="sl-password">
+                <input class="sl-input" id="password" name="password" type="password"
+                       placeholder="Saisissez votre mot de passe" autocomplete="current-password" maxlength="200"
+                       {% if username %}autofocus{% endif %}>
+                <button type="button" class="sl-eye" id="sl-eye" aria-label="Afficher le mot de passe" aria-pressed="false" hidden>{{ icon('eye') }}</button>
+            </div>
+
+            <button class="sl-button" type="submit">Se connecter</button>
+        </form>
+
+        {% if result %}
+            {% if result.status == "intrusion" %}
+            <div class="sl-intrusion" role="alert">
+                <p class="sl-intrusion-title">{{ icon('siren') }}<span>Tentative d’intrusion détectée</span></p>
+                <p>Accès refusé. Cette tentative a été enregistrée et signalée à l’administrateur.</p>
+            </div>
+            {% elif result.status == "verrouille" %}
+            <div class="sl-msg sl-msg-error" role="alert">{{ icon('lock') }}<span>{{ result.message }}</span></div>
+            {% elif result.status == "echoue" %}
+            <div class="sl-msg sl-msg-error" role="alert">{{ icon('x') }}<span>{{ result.message }}</span></div>
+                {% if result.brute_force %}
+                <div class="sl-msg sl-msg-error" role="alert">{{ icon('lock') }}<span>{{ max_failures }} échecs en moins de {{ window }} minutes : compte temporairement verrouillé.</span></div>
+                {% endif %}
+            {% else %}
+            <div class="sl-msg sl-msg-warn" role="alert">{{ icon('alert') }}<span>{{ result.message }}</span></div>
+            {% endif %}
+        {% endif %}
+
+        {% if demo_accounts %}
+        <div class="sl-sep"><span>démonstration</span></div>
+        <details class="sl-demo">
+            <summary>Comptes de démonstration</summary>
+            <table>
+                <thead><tr><th>Identifiant</th><th>Mot de passe</th><th>Rôle</th></tr></thead>
+                <tbody>
+                {% for name, password, role in demo_accounts %}
+                    <tr><td class="mono">{{ name }}</td><td class="mono">{{ password }}</td><td>{{ role }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p>Exemple d’attaque à tester comme identifiant : <code>admin' --</code></p>
+        </details>
+        {% endif %}
+
+        <p class="sl-foot">Protégé par le détecteur hybride de SQL Shield : modèle de Machine Learning et signatures d’injections SQL</p>
+    </section>
+</main>
+
+<script src="{{ 'js/securelogin.js'|asset_url }}" defer></script>
+</body>
+</html>

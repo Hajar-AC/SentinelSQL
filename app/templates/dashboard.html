@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Tableau de bord{% endblock %}
+{% block heading %}Tableau de bord{% endblock %}
+{% block subheading %}Performances du détecteur et activité récente{% endblock %}
+
+{% block content %}
+
+<form class="quick" method="GET" action="{{ url_for('detection.detect') }}" role="search">
+    <label class="sr-only" for="quick-q">Requête à analyser</label>
+    <input id="quick-q" class="quick-input" type="text" name="q" {% if max_query_length is defined %}maxlength="{{ max_query_length }}"{% endif %}
+           spellcheck="false" autocomplete="off" placeholder="Collez une requête SQL pour l’analyser : admin' OR '1'='1">
+    <button class="btn btn-primary" type="submit">{{ icon('scan') }}<span>Analyser</span></button>
+</form>
+
+<section class="ledger" aria-label="Indicateurs clés">
+    <div class="ledger-main">
+        <p class="ledger-label">F1-score, jeu de test</p>
+        <p class="ledger-value" data-count="{{ (stats.raw_f1 * 100)|round(2) }}" data-suffix=" %">{{ stats.raw_f1|pct }}</p>
+        <p class="ledger-note">Modèle {{ stats.raw_model }}, mesuré sur des requêtes jamais vues à l’entraînement.</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Rappel</p>
+        <p class="ledger-figure">{{ stats.raw_recall|pct }}</p>
+        <p class="ledger-note">Injections repérées</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Faux positifs</p>
+        <p class="ledger-figure">{{ stats.raw_fpr|pct }}</p>
+        <p class="ledger-note">Requêtes normales bloquées, ML seul</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">F1 sur Mendeley</p>
+        <p class="ledger-figure">{{ stats.mendeley_f1|pct }}</p>
+        <p class="ledger-note">{{ "{:,}".format(stats.mendeley_rows|int).replace(",", " ") }} observations, {{ stats.mendeley_model }}</p>
+    </div>
+    <div class="ledger-cell">
+        <p class="ledger-label">Jeu de données</p>
+        <p class="ledger-figure">{{ "{:,}".format(stats.raw_rows|int).replace(",", " ") }}</p>
+        <p class="ledger-note">Requêtes après nettoyage</p>
+    </div>
+</section>
+
+<section class="grid grid-wide">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Activité sur 14 jours</h2>
+                <p class="muted">{{ history.total }} analyses, dont {{ history.attacks }} injections détectées</p>
+            </div>
+            <div class="legend">
+                <span><i class="sw sw-total"></i>Analyses</span>
+                <span><i class="sw sw-attack"></i>Injections</span>
+            </div>
+        </div>
+        <div id="chart-timeline" class="chart" role="group" aria-label="Activité par jour"></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Qui a déclenché l’alerte</h2>
+                <p class="muted">Origine des injections détectées</p>
+            </div>
+        </div>
+        <div id="chart-decision" class="chart chart-donut"></div>
+    </div>
+</section>
+
+<section class="grid grid-chart-table">
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Regex, ML ou hybride</h2>
+                <p class="muted">Précision, rappel et F1 par stratégie</p>
+            </div>
+            <div class="legend">
+                <span><i class="sw sw-precision"></i>Précision</span>
+                <span><i class="sw sw-recall"></i>Rappel</span>
+                <span><i class="sw sw-f1"></i>F1</span>
+            </div>
+        </div>
+        <div id="chart-approaches" class="chart"></div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <div>
+                <h2>Métriques détaillées</h2>
+                <p class="muted">La ligne en relief porte le meilleur F1</p>
+            </div>
+        </div>
+        {% if stats.approaches %}
+        <div class="table-wrap">
+            <table class="data">
+                <thead>
+                    <tr><th>Stratégie</th><th class="num">Accuracy</th><th class="num">Précision</th><th class="num">Rappel</th><th class="num">F1</th><th class="num">FPR</th></tr>
+                </thead>
+                <tbody>
+                    {% set best = stats.approaches|map(attribute='f1')|max %}
+                    {% for a in stats.approaches %}
+                    <tr class="{{ 'best' if a.f1 == best }}">
+                        <th scope="row">{{ a.label }}</th>
+                        <td class="num">{{ a.accuracy|pct }}</td>
+                        <td class="num">{{ a.precision|pct }}</td>
+                        <td class="num">{{ a.recall|pct }}</td>
+                        <td class="num">{{ a.f1|pct }}</td>
+                        <td class="num">{{ a.fpr|pct }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="empty-note">Aucune métrique disponible. Lancez <code>python -m src.train</code> pour les générer.</p>
+        {% endif %}
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <h2>Dernières analyses</h2>
+            <p class="muted">Les cinq plus récentes</p>
+        </div>
+        <a href="{{ url_for('history.history_page') }}" class="btn btn-quiet">Voir tout l’historique</a>
+    </div>
+    <ul class="feed">
+        {% for item in history.recent %}
+        <li class="feed-item">
+            <span class="badge {{ 'attack' if item.prediction else 'normal' }}">{{ item.label }}</span>
+            <a class="feed-query mono" href="{{ url_for('detection.detect', q=item.query) }}" title="Réanalyser cette requête">{{ item.query }}</a>
+            <span class="feed-meta">{{ item.created_at }}{% if item.source %} · {{ item.source }}{% endif %}</span>
+            <span class="feed-score {{ 'attack' if item.prediction else 'normal' }}">{{ item.score_percentage }} %</span>
+        </li>
+        {% else %}
+        <li class="empty-note">Aucune analyse pour le moment. <a class="link" href="{{ url_for('detection.detect') }}">Analysez une première requête.</a></li>
+        {% endfor %}
+    </ul>
+</section>
+
+<script id="chart-data" type="application/json">{{ charts|tojson }}</script>
+{% endblock %}
